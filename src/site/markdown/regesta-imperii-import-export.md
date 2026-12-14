@@ -142,24 +142,17 @@ These need separate exports, following the `COLLECT` statement in `RegestaExampl
 
 ## Full graph
 
-To export every node and relationship, whatever the structure of the graph, collect both and
-pass them to `atag.export.jgf.list`:
+To export every node and relationship, whatever the structure of the graph, use
+[`atag.export.jgf.all`](atag.export.jgf.html):
 
 ```cypher
-MATCH (n)
-WITH collect(n) AS nodes
-CALL () {
-  MATCH ()-[r]->()
-  RETURN collect(r) AS relationships
-}
-CALL atag.export.jgf.list(nodes, relationships, {fileName: 'full-graph.json'}) YIELD value
+CALL atag.export.jgf.all({fileName: 'full-graph.json'}) YIELD value
 RETURN value
 ```
 
-The two lists and the JSON document are built in memory before the file is written. This is
-suitable for small and medium databases; for a large one such as the full register the
-transaction needs a very large heap and can fail with an out-of-memory error. To move a
-whole database of that size, use `neo4j-admin database dump` instead.
+The file is written entity by entity, so the export also works for a large database such as
+the full register. It fails on a property type that JGF export does not support, and it should
+run while nothing is writing to the database.
 
 Import the file into an empty database:
 
@@ -169,7 +162,8 @@ YIELD nodeCount, relationshipCount
 ```
 
 The import reads the whole file in one transaction, so it needs a comparable amount of
-memory. The result is not an exact copy in all cases:
+memory; for a database of the size of the full register use `neo4j-admin database dump`
+instead. The result is not an exact copy in all cases:
 
 * several relationships of the same type between the same two nodes become one
 * indexes and constraints are not part of the file

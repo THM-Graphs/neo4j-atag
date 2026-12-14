@@ -1,6 +1,6 @@
-# `atag.export.jgf` / `atag.export.jgf.list`
+# `atag.export.jgf` / `atag.export.jgf.list` / `atag.export.jgf.all`
 
-Exports a graph in [JGF (JSON Graph Format)](https://jsongraphformat.info/) from a list of nodes and relationships.
+Exports a graph in [JGF (JSON Graph Format)](https://jsongraphformat.info/) from a list of nodes and relationships, or of the whole graph.
 
 Requires `dbms.security.procedures.unrestricted` to cover `atag.export.*`, see
 [installation](installation.html).
@@ -45,6 +45,26 @@ RETURN value
 
 The file is written to the import directory of the database; the file name must not contain
 path separators.
+
+## Exporting the whole graph
+
+```cypher
+CALL atag.export.jgf.all({fileName: 'full-graph.json'}) YIELD value
+RETURN value
+```
+
+`atag.export.jgf.all` writes every node and relationship to a file in the import directory.
+It holds one of them at a time, so its memory use does not grow with the size of the database.
+`fileName` is required, and the JSON is compact rather than pretty-printed.
+
+- Export while nothing is writing to the database. Nodes and relationships are read one after
+  the other, so a concurrent write can leave an edge whose node is not in the file.
+- The export runs in one transaction. If `db.transaction.timeout` is set, it must allow for
+  the duration.
+- A property of an unsupported type (see [Features](#features)) fails the export; the error
+  names the node or relationship. No partial file is left behind.
+- [`atag.import.jgfFile`](atag.import.jgfFile.html) is not streaming: it needs memory for the
+  whole file.
 
 ## Features
 
