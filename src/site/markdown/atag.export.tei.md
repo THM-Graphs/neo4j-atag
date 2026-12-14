@@ -50,7 +50,12 @@ RETURN value
 ```
 
 ```xml
-<ab xml:id="text-1"><s xml:id="a-2"><persName xml:id="a-1" ref="#hildegard">Hildegard</persName> writes to Berthold.</s></ab>
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>…placeholder header…</teiHeader>
+  <text><body><ab xml:id="text-1"><s xml:id="a-2"><persName xml:id="a-1" ref="#hildegard">Hildegard</persName> writes to Berthold.</s></ab></body></text>
+  <standOff>…the referenced entities…</standOff>
+</TEI>
 ```
 
 The result can be read back with [atag.text.import.tei](atag.text.import.tei.html). The

@@ -2,7 +2,7 @@
 
 ## Description
 The most complete procedure, creates both token and character chain.
-Delegates internally to [atag.chains.tokenChain](atag.chains.tokenChain.html) and [atag.chain.characterChain](atag.chains.characterChain.html).
+Delegates internally to [atag.chains.tokenChain](atag.chains.tokenChain.html) and [atag.chains.characterChain](atag.chains.characterChain.html).
 Interconnects the two chains appropriately.
 
 ## Parameters
@@ -11,9 +11,14 @@ Interconnects the two chains appropriately.
 |--------------|---------|------------------------------------------------------------------------|---------------|
 | start        | Node    | start node holding the text in a property                              |               |
 | propertyKey  | string  | property key                                                           |               |
-| applyIndexes | boolean | if true, `startIndex/endIndex` properties are added to character nodes | `false`       |
+| applyIndexes | boolean | if true, `startIndex/endIndex` properties are added to character nodes | `true`        |
 |              |         |                                                                        |               |
 | return value | void    |                                                                        |               |
+
+Token nodes always get `startIndex` and `endIndex`.
+
+In a chain `endIndex` is inclusive: it is the position of the last character of the node.
+The annotations of the text imports use an exclusive `endIndex` instead.
 
 ## Example
 

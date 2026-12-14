@@ -75,7 +75,7 @@ The file is read from the import directory. The procedure accepts the merge conf
 of [`atag.import.jgf`](atag.import.jgf.html) as a second argument:
 
 ```cypher
-CALL atag.import.jgfFile('regesta-1487.json', {propertyKey: 'uuid', labels: ['Regesta'], overwrite: false})
+CALL atag.import.jgfFile('regesta-1487.json', {propertyKey: 'uuid', labels: ['Regesta','Content','Annotation','Entity'], overwrite: false})
 YIELD nodeCount, relationshipCount
 ```
 

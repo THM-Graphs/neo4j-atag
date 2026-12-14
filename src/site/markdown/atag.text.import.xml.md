@@ -8,8 +8,8 @@ Generate annotations from a property containing a (TEI) XML document.
 
 | name              | type   | description                                    | default value          |
 |-------------------|--------|------------------------------------------------|------------------------|
-| startNode         | node   | start node containing html text                |                        |
-| propertyKey       | string | property name for html property                | text                   |
+| startNode         | node   | start node containing XML text                 |                        |
+| propertyKey       | string | property name of the XML text                  |                        |
 | xpath expression  | string | xpath used as a filter                         | /TEI/text/body//node() |
 | label             | string | label for new annotation nodes                 | Annotation             |
 | plainTextProperty | string | property name for plain text                   | plainText              |

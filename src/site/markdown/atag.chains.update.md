@@ -8,6 +8,7 @@ Partially updates a chain of tokens or characters
 
 | name         | type          | description                                                                     | default value |
 |--------------|---------------|---------------------------------------------------------------------------------|---------------|
+| uuidText     | String        | uuid of the text node the chain starts at                                       |               |
 | uuidStart    | String        | uuid of the node located before the changeset                                   |               |
 | uuidEnd      | String        | uuid of the node located after the changeset                                    |               |
 | replacement  | array of maps | a list of nodes described by their properties.<br/>each map must contain a uuid |               |

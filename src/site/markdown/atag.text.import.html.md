@@ -8,10 +8,11 @@ For HTML parsing the function uses the [jsoup](https://jsoup.org/) library.
 | name              | type   | description                                    | default value  |
 |-------------------|--------|------------------------------------------------|----------------|
 | startNode         | node   | start node containing html text                |                |
-| propertyKey       | string | property name for html property                | text           |
+| propertyKey       | string | property name for html property                |                |
 | label             | string | label for new annotation nodes                 | Annotation     |
 | plainTextProperty | string | property name for plain text                   | plainText      |
 | relationshipType  | string | relationship type between for annotation nodes | HAS_ANNOTATION |
+| addUuid           | boolean | add a `uuid` to the annotation nodes          | true           |
 |                   |        |                                                |                |
 | return value      | node   | new annotation nodes                           |                |
 

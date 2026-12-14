@@ -316,9 +316,10 @@ CALL atag.text.import.tei(t, 'xml', $profile) YIELD node
 RETURN count(node) AS annotations
 ```
 
-The result is the graph of step 4 again: the same plain text, and the same six ranges with
-the same types - even though `s-2` travelled as stand-off markup this time while `s-1`
-travelled as an element.
+The result has the same plain text as the graph of step 4, and the same six ranges with the
+same types - even though `s-2` travelled as stand-off markup this time while `s-1` travelled
+as an element. Only `tag` follows the new encoding: the lines were written as `<seg>`, and
+`s-2` as the generic `<annotation>`.
 
 The roundtrip is semantic, not lexical. What survives is the text, the annotated ranges,
 their types and properties, annotations on annotations, and the identity of the entities
