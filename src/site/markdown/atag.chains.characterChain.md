@@ -14,6 +14,9 @@ Optionally the chain can be enriched with `startIndex` and `endIndex` properties
 |              |         |                                                     |               |
 | return value | Path    | a path holding the created chain                    |               |
 
+In a chain `endIndex` is inclusive: it is the position of the last character of the node.
+The annotations of the text imports use an exclusive `endIndex` instead.
+
 ## Examples
 
 ```cypher

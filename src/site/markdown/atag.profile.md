@@ -57,7 +57,7 @@ RETURN value
 From a file:
 
 ```cypher
-CALL atag.profile.write(atag.profile.parse(atag.text.load('file:///srv/edition/sozinianer.json')))
+CALL atag.profile.write(atag.profile.parse(atag.text.load('file:///edition/sozinianer.json')))
 ```
 
 The [second worked example](worked-example-letter.html) drives a whole corpus from one

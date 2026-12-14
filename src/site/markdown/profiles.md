@@ -128,7 +128,9 @@ characters can be written back in their original order.
 | `entityLabels`          | labels added to the entities this import declares                 | `[]`           |
 
 The defaults above are those of [atag.text.import.tei](atag.text.import.tei.html) and
-[atag.text.import.entities](atag.text.import.entities.html); `atag.text.import.html` and
+[atag.text.import.entities](atag.text.import.entities.html), except that `entities` - like
+each register of a corpus import - defaults `createMissingEntities` to `true`;
+`atag.text.import.html` and
 `atag.text.import.xml` build their profile from their positional arguments.
 
 ## Export profile keys

@@ -5,7 +5,7 @@ Traverses from a start node and exports the reachable subgraph as [JGF (JSON Gra
 Requires `dbms.security.procedures.unrestricted` to cover `atag.export.*`, see
 [installation](installation.html).
 
-Unlike `atag.export.jgf` and `atag.export.jgfFile`, this procedure does not require pre-collected node and relationship lists. Instead, it performs a breadth-first traversal from a given start node, following ATAG-specific relationship types.
+Unlike [`atag.export.jgf` and `atag.export.jgf.list`](atag.export.jgf.html), this procedure does not require pre-collected node and relationship lists. Instead, it performs a breadth-first traversal from a given start node, following ATAG-specific relationship types.
 
 ## Signature
 
@@ -26,7 +26,11 @@ CALL atag.export.jgf.fromNode(startNode, config) YIELD value
 
 ## Traversed Relationship Types
 
-**Outgoing** (always included):
+These are the defaults. The profile keys `followOutgoing` and `followIncoming` replace them,
+see [profiles](profiles.html); with `followOutgoing` set, `includeCharacterChain` no longer
+changes which relationships are followed.
+
+**Outgoing** (by default):
 - `HAS_ANNOTATION`
 - `NEXT_TOKEN`
 - `REFERS_TO`
@@ -39,7 +43,7 @@ CALL atag.export.jgf.fromNode(startNode, config) YIELD value
 - `STANDOFF_END`
 - `CHARACTER_HAS_ANNOTATION`
 
-**Incoming** (always included):
+**Incoming** (by default):
 - `PART_OF`
 
 ## Example
@@ -50,7 +54,9 @@ Export an ATAG text graph starting from a specific node, excluding the character
 MATCH (start:Text {name: 'myDocument'})
 CALL atag.export.jgf.fromNode(start, {includeCharacterChain: false}) YIELD value
 RETURN value
+```
 
+```cypher
 MATCH (start:Collection {uuid: '123'})
 CALL atag.export.jgf.fromNode(start, {includeCharacterChain: false}) YIELD value
 RETURN value

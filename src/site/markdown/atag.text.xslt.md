@@ -4,7 +4,7 @@
 
 Transforms a text using an [XSLT](https://www.w3.org/TR/xslt20/) stylesheet. 
 The result of the transformation is returned as a string.
-Since the Saxon HT engine is used the stylesheet can use XPath 2.0.
+Since the Saxon-HE engine is used the stylesheet can use XPath 2.0.
 
 ## Parameters
 

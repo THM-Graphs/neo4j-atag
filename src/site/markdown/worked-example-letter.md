@@ -145,7 +145,7 @@ A profile that lives in version control rather than in the database is read with
 [atag.profile.parse](atag.profile.html) and [atag.text.load](atag.text.load.html):
 
 ```cypher
-CALL atag.profile.write(atag.profile.parse(atag.text.load('file:///srv/edition/sozinianer.json')))
+CALL atag.profile.write(atag.profile.parse(atag.text.load('file:///edition/sozinianer.json')))
 ```
 
 ## 2. Import the corpus
@@ -181,7 +181,7 @@ RETURN w.uuid, l.uuid, c.uuid
 ## 3. The register
 
 Every entity is `PART_OF` the corpus, so an export starting at the corpus reaches the whole
-register - including the entities no text refers to (step 5).
+register - including the entities no text refers to (step 6).
 
 ```cypher
 MATCH (e:Entity) WHERE e.uuid IN ['Boulliau', 'Paris', 'ed_vnp_dyc_ydb']
@@ -318,7 +318,7 @@ In numbers, over both witnesses:
 
 Two entities of the register are referenced by no annotation at all - the abstract in the
 letter's header mentions them, and the header is not text the pipeline reads. They are in
-the graph because step 3 imported the whole register, and they reach the export because
+the graph because step 2 imported the whole register, and they reach the export because
 they are `PART_OF` the corpus:
 
 ```cypher

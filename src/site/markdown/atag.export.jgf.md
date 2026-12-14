@@ -1,4 +1,4 @@
-# `atag.export.jgf`
+# `atag.export.jgf` / `atag.export.jgf.list`
 
 Exports a graph in [JGF (JSON Graph Format)](https://jsongraphformat.info/) from a list of nodes and relationships.
 
@@ -8,12 +8,19 @@ Requires `dbms.security.procedures.unrestricted` to cover `atag.export.*`, see
 ## Signature
 
 ```cypher
-atag.export.jgf(nodes, relationships) :: STRING
+atag.export.jgf(nodes, relationships) :: MAP
+
+CALL atag.export.jgf.list(nodes, relationships, config) YIELD value
 ```
 
 - **nodes**: List of nodes (`List<Node>`)
 - **relationships**: List of relationships (`List<Relationship>`)
-- **Returns**: JGF string (JSON)
+- **config**: [export profile](profiles.html), `{}` for none (`Map`)
+- **Returns**: the JGF document as a map; with `fileName` in the config, the procedure
+  writes the file and returns a message instead
+
+`atag.export.jgf` is a function and only returns the map. `atag.export.jgf.list` is the
+procedure that can also write a file.
 
 ## Example
 
@@ -25,7 +32,19 @@ CALL apoc.path.subgraphAll(start, {maxLevel:2}) YIELD nodes, relationships
 RETURN atag.export.jgf(nodes, relationships) AS jgf
 ```
 
-The result is a JSON string in JGF format describing the subgraph.
+The result is a map in the structure of a JGF document describing the subgraph.
+
+## Writing a file
+
+```cypher
+MATCH (start:Person {name: 'Alice'})
+CALL apoc.path.subgraphAll(start, {maxLevel:2}) YIELD nodes, relationships
+CALL atag.export.jgf.list(nodes, relationships, {fileName: 'myExport.json'}) YIELD value
+RETURN value
+```
+
+The file is written to the import directory of the database; the file name must not contain
+path separators.
 
 ## Features
 
