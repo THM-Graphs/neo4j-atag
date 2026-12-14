@@ -175,6 +175,9 @@ public class ImportProcedures {
     }
 
     private void addProperties(Entity entity, JsonNode metadata) {
+        if (metadata == null) {
+            return;
+        }
         metadata.fields().forEachRemaining(entry -> {
             String key = entry.getKey();
             JsonNode value = entry.getValue();
