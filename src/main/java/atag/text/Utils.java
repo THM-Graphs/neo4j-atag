@@ -2,6 +2,8 @@ package atag.text;
 
 import net.sf.saxon.lib.StandardErrorListener;
 import net.sf.saxon.s9api.*;
+import org.neo4j.graphdb.security.URLAccessChecker;
+import org.neo4j.graphdb.security.URLAccessValidationError;
 import org.neo4j.procedure.Context;
 import org.neo4j.procedure.Name;
 import org.neo4j.procedure.UserFunction;
@@ -12,9 +14,14 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +37,9 @@ public class Utils {
     @Context
     public org.neo4j.logging.Log log;
 
+    @Context
+    public URLAccessChecker urlAccessChecker;
+
     /**
      * load the contents of an URI
      * @param uri
@@ -38,10 +48,11 @@ public class Utils {
     @UserFunction
     public String load(@Name("uri") String uri) {
         try {
-            if (uri.startsWith("file://")) {
-                uri = uri.substring(7); // remove "file://" prefix
-            } else if (!uri.startsWith("http://") && !uri.startsWith("https://")) {
-                throw new IllegalArgumentException("URI must start with 'http://' or 'https://'");
+            if (uri.startsWith("file:")) {
+                return loadFile(uri);
+            }
+            if (!uri.startsWith("http://") && !uri.startsWith("https://")) {
+                throw new IllegalArgumentException("URI must start with 'http://', 'https://' or 'file://'");
             }
 
             HttpClient client = HttpClient.newHttpClient();
@@ -59,6 +70,18 @@ public class Utils {
             };
         } catch (IOException | InterruptedException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    /** Reads a local file under the rules Neo4j applies to {@code LOAD CSV}. */
+    private String loadFile(String uri) throws IOException {
+        try {
+            URL checked = urlAccessChecker.checkURL(URI.create(uri).toURL());
+            return Files.readString(Path.of(checked.toURI()));
+        } catch (NoSuchFileException e) {
+            throw new IllegalArgumentException(String.format("could not find resource %s", uri));
+        } catch (URLAccessValidationError | URISyntaxException e) {
+            throw new IllegalArgumentException(String.format("cannot access %s: %s", uri, e.getMessage()), e);
         }
     }
 

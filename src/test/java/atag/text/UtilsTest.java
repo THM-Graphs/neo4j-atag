@@ -12,6 +12,7 @@ import org.neo4j.internal.helpers.collection.Iterators;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
@@ -44,14 +45,22 @@ public class UtilsTest {
     }
 
     @Test
-    public void testLoadFile(GraphDatabaseService db, HttpServerExtension.HttpServerInfo httpServerInfo) throws IOException {
-        String text = (String) db.executeTransactionally("""
-                RETURN atag.text.load($uri + '/test.txt') AS text""",
-                Map.of("uri", httpServerInfo.getURI().toString()),
+    public void testLoadFile(GraphDatabaseService db) throws IOException {
+        Path file = Paths.get("src/test/resources/test.txt").toAbsolutePath();
+        String text = (String) db.executeTransactionally(
+                "RETURN atag.text.load($uri) AS text",
+                Map.of("uri", "file://" + file),
                 result -> Iterators.single(result).get("text")
         );
-        String expected = new String(Files.readAllBytes(Paths.get("src/test/resources/test.txt")));
-        assertEquals(expected, text);
+        assertEquals(Files.readString(file), text);
+    }
+
+    @Test
+    public void testLoadMissingLocalFile(GraphDatabaseService db) {
+        QueryExecutionException exception = Assertions.assertThrows(QueryExecutionException.class, () ->
+                db.executeTransactionally("RETURN atag.text.load('file:///doesnotexist.txt')", Map.of(),
+                        result -> Iterators.single(result)));
+        assertTrue(getRootCause(exception).getMessage().startsWith("could not find resource"));
     }
 
     @Test
