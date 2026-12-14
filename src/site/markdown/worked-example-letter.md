@@ -408,8 +408,8 @@ The roundtrip is semantic, so the export is not the source byte for byte:
 * The witness text sits in an `<ab>` around the `<div type="letter">`, because the
   exporter always writes the content node's container itself.
 * The two witnesses come out in a different order. The graph does not order the parts of
-  a collection - `PART_OF` is a set - so the export orders them by identifier to be
-  reproducible.
+  a collection - `PART_OF` is a set - so the export orders them by their `label` and, as
+  these witnesses have none, by identifier to be reproducible.
 * `corresp` values that resolved to an entity gained a `#`; the ones kept as properties
   did not.
 * Attribute order follows the graph, not the source; the unused `xmlns:ns` and

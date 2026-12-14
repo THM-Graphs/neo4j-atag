@@ -98,6 +98,19 @@ class TeiExportTest {
                 CREATE (m)-[:HAS_ANNOTATION]->(l1)
                 CREATE (m)-[:HAS_ANNOTATION]->(l2)
                 CREATE (m)-[:HAS_ANNOTATION]->(mp)
+
+                // an edition that counts with an inclusive endIndex, down to a single character
+                CREATE (i:Text {uuid: 'i-1', text: 'Sibille is'})
+                CREATE (ip:Annotation {uuid: 'i-p', type: 'person-reference', startIndex: 0, endIndex: 6})
+                CREATE (is:Annotation {uuid: 'i-s', type: 'phrase', startIndex: 9, endIndex: 9})
+                CREATE (i)-[:HAS_ANNOTATION]->(ip)
+                CREATE (i)-[:HAS_ANNOTATION]->(is)
+
+                // letters whose identifiers order differently than their labels
+                CREATE (book:Collection {uuid: 'book-1'})
+                CREATE (:Collection {uuid: 'z', label: 'B1'})-[:PART_OF]->(book)
+                CREATE (:Collection {uuid: 'y', label: 'B2'})-[:PART_OF]->(book)
+                CREATE (:Collection {uuid: 'x', label: 'B10'})-[:PART_OF]->(book)
                 """)
             .build();
 
@@ -312,5 +325,23 @@ class TeiExportTest {
         tei.valueByXPath("//tei:standOff/tei:listPerson/tei:person/@xml:id").isEqualTo("boulliau");
         tei.valueByXPath("//tei:standOff/tei:listPerson/tei:person/tei:persName").isEqualTo("Boulliau");
         tei.doesNotHaveXPath("//tei:standOff/tei:list");
+    }
+
+    @Test
+    void anInclusiveEndIndexCoversTheLastCharacter(GraphDatabaseService db) {
+        XmlAssert tei = exportValidTei(db, "i-1", Map.of("inclusiveEndIndex", true, "dictionary", Map.of(
+                "elements", Map.of("persName", "person-reference", "phr", "phrase"))));
+
+        tei.valueByXPath("//tei:persName").isEqualTo("Sibille");
+        tei.valueByXPath("//tei:phr").isEqualTo("s");
+        tei.valueByXPath("//tei:ab").isEqualTo("Sibille is");
+    }
+
+    @Test
+    void thePartsOfACollectionAreOrderedByTheirLabel(GraphDatabaseService db) {
+        XmlAssert tei = exportValidTei(db, "book-1", Map.of());
+
+        tei.valueByXPath("concat((//tei:div/tei:div)[1]/@xml:id, (//tei:div/tei:div)[2]/@xml:id, (//tei:div/tei:div)[3]/@xml:id)")
+                .isEqualTo("zyx");
     }
 }

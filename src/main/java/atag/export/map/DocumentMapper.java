@@ -192,17 +192,23 @@ public class DocumentMapper {
             annotationModels.sort(Comparator.comparingLong(DocumentMapper::orderOf));
 
             // the graph does not order the parts of a collection, so the export orders them by
-            // identifier to be reproducible
+            // label, and by identifier where the labels do not decide
             List<MappedDocument> childDocuments = new ArrayList<>();
-            for (MutableAnchor child : children) {
+            for (MutableAnchor child : children.stream().sorted(anchorOrder()).toList()) {
                 childDocuments.add(child.toDocument());
             }
-            childDocuments.sort(Comparator.comparing(MappedDocument::id, Comparator.nullsLast(Comparator.naturalOrder())));
             return new MappedDocument(name, concept,
                     node == null ? null : string(node, profile.idProperty()),
                     node == null ? null : text(node),
                     node == null ? null : string(node, profile.headerProperty()),
                     new LinkedHashMap<>(properties), annotationModels, childDocuments);
+        }
+
+        private Comparator<MutableAnchor> anchorOrder() {
+            return Comparator.<MutableAnchor, String>comparing(anchor -> string(anchor.node, "label"),
+                            Comparator.nullsLast(new NaturalOrder()))
+                    .thenComparing(anchor -> string(anchor.node, profile.idProperty()),
+                            Comparator.nullsLast(Comparator.naturalOrder()));
         }
 
         private String text(Node node) {

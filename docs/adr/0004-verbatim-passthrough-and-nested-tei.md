@@ -60,4 +60,4 @@ image of TEI. Dropping it makes the export incomplete.
   annotation is not held to the collection shape.
 * `xml:id` is written only where the node has an identifier or a pointer needs one, so a
   document imported with `addUuid: false` comes back without invented identifiers.
-* Parts of a collection are unordered in the graph; the export orders them by identifier.
+* Parts of a collection are unordered in the graph; the export orders them by their `label` property, numbers read as numbers, and by identifier where that does not decide.
