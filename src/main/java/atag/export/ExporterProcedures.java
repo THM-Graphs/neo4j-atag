@@ -14,6 +14,7 @@ import atag.export.io.ExportWriter;
 import atag.profile.ExportProfile;
 import org.neo4j.graphdb.Node;
 import org.neo4j.graphdb.Relationship;
+import org.neo4j.graphdb.ResourceIterable;
 import org.neo4j.graphdb.Transaction;
 import org.neo4j.kernel.internal.GraphDatabaseAPI;
 import org.neo4j.procedure.*;
@@ -52,6 +53,21 @@ public class ExporterProcedures {
     @Description("traverse from a start node and export the subgraph as JGF")
     public Stream<ObjectResult> jgfFromNode(@Name("startNode") Node startNode, @Name("config") Map<String, Object> config) {
         return fromNode(startNode, config, new JgfExporter());
+    }
+
+    @Procedure(name = "atag.export.jgf.all", mode = Mode.READ)
+    @Description("stream the whole graph into a JGF file in the import directory")
+    public Stream<ObjectResult> jgfAll(@Name("config") Map<String, Object> config) {
+        String fileName = ExportProfile.from(config, tx).fileName();
+        if (fileName == null) {
+            throw new IllegalArgumentException("atag.export.jgf.all requires 'fileName' in its config");
+        }
+        try (ResourceIterable<Node> nodes = tx.getAllNodes();
+             ResourceIterable<Relationship> relationships = tx.getAllRelationships()) {
+            String message = new ExportWriter(graphDatabaseAPI)
+                    .write(fileName, out -> new JgfExporter().stream(nodes, relationships, out));
+            return Stream.of(new ObjectResult(message));
+        }
     }
 
     @Procedure(name = "atag.export.standoff_json.list", mode = Mode.READ)
@@ -105,7 +121,7 @@ public class ExporterProcedures {
         Subgraph subgraph = collector.collect();
         if (profile.fileName() != null) {
             String message = new ExportWriter(graphDatabaseAPI)
-                    .write(profile.fileName(), exporter.render(subgraph, profile));
+                    .write(profile.fileName(), out -> exporter.write(subgraph, profile, out));
             return Stream.of(new ObjectResult(message));
         }
         return Stream.of(new ObjectResult(exporter.toValue(subgraph, profile)));

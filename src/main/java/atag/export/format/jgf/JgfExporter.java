@@ -2,24 +2,22 @@ package atag.export.format.jgf;
 
 import atag.export.Subgraph;
 import atag.export.format.Exporter;
-import atag.export.format.PropertyValues;
 import atag.profile.ExportProfile;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import org.neo4j.graphdb.Entity;
-import org.neo4j.graphdb.Label;
+import com.fasterxml.jackson.databind.util.TokenBuffer;
 import org.neo4j.graphdb.Node;
 import org.neo4j.graphdb.Relationship;
-import org.neo4j.internal.helpers.collection.Iterators;
 
+import java.io.IOException;
+import java.io.StringWriter;
+import java.io.UncheckedIOException;
+import java.io.Writer;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Schema-agnostic export into <a href="https://github.com/jsongraph/json-graph-specification">JSON Graph Format</a>.
- * Serializes whatever nodes and edges the subgraph contains, without interpreting labels:
+ * Serializes whatever nodes and edges it is given, without interpreting labels:
  * a graph-oriented exchange format keeps the graph as it is, so the profile only selects
  * the scope and has no vocabulary to contribute here.
  */
@@ -30,48 +28,38 @@ public class JgfExporter implements Exporter {
     @Override
     @SuppressWarnings("unchecked")
     public Map<String, Object> toValue(Subgraph subgraph, ExportProfile profile) {
-        return MAPPER.convertValue(buildRoot(subgraph), Map.class);
+        try (TokenBuffer buffer = new TokenBuffer(MAPPER, false)) {
+            JgfWriter.write(buffer, subgraph.nodes(), subgraph.relationships());
+            return MAPPER.readValue(buffer.asParser(), Map.class);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @Override
     public String render(Subgraph subgraph, ExportProfile profile) {
+        StringWriter out = new StringWriter();
         try {
-            return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(buildRoot(subgraph));
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
+            write(subgraph, profile, out);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return out.toString();
+    }
+
+    @Override
+    public void write(Subgraph subgraph, ExportProfile profile, Writer out) throws IOException {
+        try (JsonGenerator generator = MAPPER.createGenerator(out).useDefaultPrettyPrinter()) {
+            JgfWriter.write(generator, subgraph.nodes(), subgraph.relationships());
         }
     }
 
-    private ObjectNode buildRoot(Subgraph subgraph) {
-        ObjectNode root = MAPPER.createObjectNode();
-        ObjectNode graph = root.putObject("graph");
-        graph.put("label", java.time.OffsetDateTime.now().toString());
-        graph.put("directed", true);
-
-        ObjectNode jsonNodes = graph.putObject("nodes");
-        ArrayNode jsonEdges = graph.putArray("edges");
-
-        for (Node node : subgraph.nodes()) {
-            ObjectNode jsonNode = jsonNodes.putObject(node.getElementId());
-            jsonNode.put("label", Iterators.stream(node.getLabels().iterator())
-                    .map(Label::name).collect(Collectors.joining(",")));
-            addMetadata(node, jsonNode);
+    /**
+     * Write an arbitrarily large graph as compact JGF, holding one entity at a time.
+     */
+    public void stream(Iterable<Node> nodes, Iterable<Relationship> relationships, Writer out) throws IOException {
+        try (JsonGenerator generator = MAPPER.createGenerator(out)) {
+            JgfWriter.write(generator, nodes, relationships);
         }
-
-        for (Relationship rel : subgraph.relationships()) {
-            ObjectNode edge = jsonEdges.addObject();
-            edge.put("source", rel.getStartNode().getElementId());
-            edge.put("target", rel.getEndNode().getElementId());
-            edge.put("relation", rel.getType().name());
-            addMetadata(rel, edge);
-        }
-        return root;
-    }
-
-    private void addMetadata(Entity entity, ObjectNode target) {
-        if (entity.getAllProperties().isEmpty()) {
-            return;
-        }
-        PropertyValues.writeJson(entity, target.putObject("metadata"));
     }
 }
