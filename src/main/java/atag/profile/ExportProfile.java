@@ -52,6 +52,7 @@ public class ExportProfile {
     private final boolean standoffNotes;
     private final boolean omitBlankProperties;
     private final boolean inclusiveEndIndex;
+    private final boolean textFromCharacterChain;
     private final Map<String, Choice> choices;
     private final Map<String, String> entityElements;
     private final Map<String, String> entityIdentifiers;
@@ -76,6 +77,7 @@ public class ExportProfile {
         this.choices = choices(config.get("choices"));
         this.omitBlankProperties = Boolean.TRUE.equals(config.get("omitBlankProperties"));
         this.inclusiveEndIndex = Boolean.TRUE.equals(config.get("inclusiveEndIndex"));
+        this.textFromCharacterChain = Boolean.TRUE.equals(config.get("textFromCharacterChain"));
         this.standoffNotes = Boolean.TRUE.equals(config.get("standoffNotes"));
         this.entityElements = stringMap(config.get("entityElements"));
         this.entityIdentifiers = stringMap(config.get("entityIdentifiers"));
@@ -186,6 +188,15 @@ public class ExportProfile {
      */
     public boolean inclusiveEndIndex() {
         return inclusiveEndIndex;
+    }
+
+    /**
+     * Whether the text of a content node is read from its character chain instead of from the
+     * text property, wherever the node has a chain. The indices of an annotation count the
+     * characters of the chain, so the text property is only right as long as it still equals it.
+     */
+    public boolean textFromCharacterChain() {
+        return textFromCharacterChain;
     }
 
     /**

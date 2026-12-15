@@ -4,6 +4,7 @@ import atag.export.Subgraph;
 import atag.export.map.MappedExport.MappedAnnotation;
 import atag.export.map.MappedExport.MappedDocument;
 import atag.export.map.MappedExport.MappedEntity;
+import atag.chains.ChainsProcedure;
 import atag.model.Ramen.Concept;
 import atag.profile.Dictionary;
 import atag.profile.ExportProfile;
@@ -13,9 +14,11 @@ import org.neo4j.graphdb.Relationship;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Phase 2 of the export pipeline: interpret a collected {@link Subgraph} in terms of the
@@ -152,6 +155,31 @@ public class DocumentMapper {
         return value instanceof Number number ? number.longValue() : null;
     }
 
+    /**
+     * The characters of the chain that starts at the node, in chain order, or {@code null}
+     * when the node has none. A chain that runs into itself ends where it would repeat.
+     */
+    private static String chainText(Node node) {
+        Node character = nextCharacter(node);
+        if (character == null) {
+            return null;
+        }
+        StringBuilder text = new StringBuilder();
+        Set<String> seen = new HashSet<>();
+        while (character != null && seen.add(character.getElementId())) {
+            text.append(character.getProperty("text", ""));
+            character = nextCharacter(character);
+        }
+        return text.toString();
+    }
+
+    private static Node nextCharacter(Node node) {
+        for (Relationship rel : node.getRelationships(Direction.OUTGOING, ChainsProcedure.REL_NEXT_CHARACTER)) {
+            return rel.getEndNode();
+        }
+        return null;
+    }
+
     private static String primaryLabel(Node node) {
         return node.getLabels().iterator().hasNext()
                 ? node.getLabels().iterator().next().name()
@@ -169,12 +197,22 @@ public class DocumentMapper {
         private final Map<String, Object> properties;
         private final List<MutableAnnotation> annotations = new ArrayList<>();
         private final List<MutableAnchor> children = new ArrayList<>();
+        private String chainText;
 
         MutableAnchor(Node node, Concept concept, ExportProfile profile) {
             this.node = node;
             this.name = primaryLabel(node);
             this.concept = concept;
             this.properties = mapProperties(node);
+            if (profile.textFromCharacterChain()) {
+                String chainText = chainText(node);
+                if (chainText != null) {
+                    for (String key : profile.textProperties()) {
+                        properties.computeIfPresent(profile.dictionary().attributeFor(key), (k, v) -> chainText);
+                    }
+                    this.chainText = chainText;
+                }
+            }
         }
 
         MutableAnchor(String name, Concept concept) {
@@ -212,6 +250,9 @@ public class DocumentMapper {
         }
 
         private String text(Node node) {
+            if (chainText != null) {
+                return chainText;
+            }
             for (String key : profile.textProperties()) {
                 String value = string(node, key);
                 if (value != null) {

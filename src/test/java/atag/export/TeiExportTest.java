@@ -106,6 +106,14 @@ class TeiExportTest {
                 CREATE (i)-[:HAS_ANNOTATION]->(ip)
                 CREATE (i)-[:HAS_ANNOTATION]->(is)
 
+                // a text whose property was edited after its character chain was built: the indices count the chain
+                CREATE (k:Text {uuid: 'k-1', text: 'Hi big you'})
+                CREATE (k)-[:NEXT_CHARACTER]->(:Character {text: 'H'})-[:NEXT_CHARACTER]->(:Character {text: 'i'})
+                        -[:NEXT_CHARACTER]->(:Character {text: ' '})-[:NEXT_CHARACTER]->(:Character {text: 'y'})
+                        -[:NEXT_CHARACTER]->(:Character {text: 'o'})-[:NEXT_CHARACTER]->(:Character {text: 'u'})
+                CREATE (kp:Annotation {uuid: 'k-p', type: 'person-reference', startIndex: 3, endIndex: 5})
+                CREATE (k)-[:HAS_ANNOTATION]->(kp)
+
                 // letters whose identifiers order differently than their labels
                 CREATE (book:Collection {uuid: 'book-1'})
                 CREATE (:Collection {uuid: 'z', label: 'B1'})-[:PART_OF]->(book)
@@ -343,5 +351,20 @@ class TeiExportTest {
 
         tei.valueByXPath("concat((//tei:div/tei:div)[1]/@xml:id, (//tei:div/tei:div)[2]/@xml:id, (//tei:div/tei:div)[3]/@xml:id)")
                 .isEqualTo("zyx");
+    }
+
+    @Test
+    void theTextIsReadFromTheCharacterChainOnRequest(GraphDatabaseService db) {
+        Map<String, Object> dictionary = Map.of("inclusiveEndIndex", true,
+                "dictionary", Map.of("elements", Map.of("persName", "person-reference")));
+
+        XmlAssert property = exportValidTei(db, "k-1", dictionary);
+        property.valueByXPath("//tei:ab").isEqualTo("Hi big you");
+        property.valueByXPath("//tei:persName").isEqualTo("big");
+
+        XmlAssert chain = exportValidTei(db, "k-1", Map.of("inclusiveEndIndex", true, "textFromCharacterChain", true,
+                "dictionary", Map.of("elements", Map.of("persName", "person-reference"))));
+        chain.valueByXPath("//tei:ab").isEqualTo("Hi you");
+        chain.valueByXPath("//tei:persName").isEqualTo("you");
     }
 }
