@@ -29,9 +29,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
           cache: 'maven'
-      - name: Set Maven version to the tag
-        run: mvn -B versions:set "-DnewVersion=$GITHUB_REF_NAME" -DgenerateBackupPoms=false --no-transfer-progress
-      - run: mvn -B verify --no-transfer-progress
+      - name: Build with the tag as version
+        run: mvn -B verify "-Drevision=$GITHUB_REF_NAME" --no-transfer-progress
 
   release:
     needs: verify
@@ -47,10 +46,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
           cache: 'maven'
-      - name: Set Maven version to the tag
-        run: mvn -B versions:set "-DnewVersion=$GITHUB_REF_NAME" -DgenerateBackupPoms=false --no-transfer-progress
-      - name: Publish package
-        run: mvn -B clean deploy -DskipTests --no-transfer-progress
+      - name: Publish package with the tag as version
+        run: mvn -B clean deploy -DskipTests "-Drevision=$GITHUB_REF_NAME" --no-transfer-progress
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Create GitHub Release

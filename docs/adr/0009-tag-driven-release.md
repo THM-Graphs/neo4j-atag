@@ -29,6 +29,7 @@ created the tag. This had several weaknesses:
   `publish-docs.yml`; it can still be started by hand.
 * Releases are serialized (`concurrency: release`, no cancelling).
 * The `pom.xml` on `main` keeps its last version number; it is not a release indicator.
+  (Replaced by ADR 0013: the pom has a placeholder and the tag is passed to Maven.)
 
 Supporting changes in the same step: the build runs on Java 17 and 21 with a timeout,
 publishes test reports on failure and the JAR and coverage report as artifacts, and builds
@@ -43,4 +44,4 @@ for vulnerable dependencies, CodeQL scans the code, all actions are pinned to co
   checks run before the deploy. Re-running means deleting the tag and pushing it again.
 * Anyone who may push tags can release. Tag protection (a repository ruleset for `v*`)
   should restrict this to maintainers.
-* The version in the `pom.xml` of `main` is stale between releases.
+* The version in the `pom.xml` of `main` is stale between releases. ADR 0013 removes this.

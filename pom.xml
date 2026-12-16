@@ -4,9 +4,11 @@
 
     <groupId>de.thm.atag</groupId>
     <artifactId>neo4j-atag</artifactId>
-    <version>v0.5.4</version>
+    <version>${revision}</version>
 
     <properties>
+        <!-- the release workflow passes the tag as -Drevision; see docs/adr/0013 -->
+        <revision>v0.0.0-SNAPSHOT</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <github.global.server>github</github.global.server>
         <neo4j.version>5.26.34</neo4j.version>
@@ -17,6 +19,7 @@
         <build-plugin.jacoco.version>0.8.16</build-plugin.jacoco.version>
         <build-plugin.shade.version>3.6.2</build-plugin.shade.version>
         <build-plugin.release.version>3.3.1</build-plugin.release.version>
+        <flatten-maven-plugin.version>1.7.3</flatten-maven-plugin.version>
         <versions-maven-plugin.version>2.25.3</versions-maven-plugin.version>
         <maven-scm-publish-plugin.version>3.3.0</maven-scm-publish-plugin.version>
         <maven-site-plugin.version>4.0.0-M16</maven-site-plugin.version>
@@ -183,6 +186,31 @@
                                 </filter>
                             </filters>
                         </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>${flatten-maven-plugin.version}</version>
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten-clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>

@@ -30,24 +30,27 @@ then:
 
 ```bash
 git checkout main && git pull
-git tag v0.5.5
-git push origin v0.5.5
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 The tag must look like `vX.Y.Z`. The workflow `release.yml` then
 
 1. checks that the tagged commit is reachable from `main` and runs the full build,
-2. sets the Maven version to the tag, deploys the package to GitHub Packages and creates
+2. builds with the tag as the Maven version (`-Drevision`), deploys the package to GitHub Packages and creates
    the GitHub release (generated release notes, plugin JAR attached),
 3. publishes the documentation site.
 
-Nothing is committed back to `main`; the version in `pom.xml` is only changed inside the
-workflow run, so it can be stale on `main` between releases. Only one release runs at a time.
+Nothing is committed back to `main`: the `pom.xml` has the version `${revision}` with the
+placeholder `v0.0.0-SNAPSHOT`, which the workflow replaces with the tag, so there is no number
+to keep in sync. A local build produces `target/neo4j-atag-v0.0.0-SNAPSHOT.jar`; to build a
+specific version, pass `-Drevision=vX.Y.Z`. Only one release runs at a time.
 
 If a release fails, nothing is published before the checks have passed. Fix the problem,
-delete the tag (`git push --delete origin v0.5.5 && git tag -d v0.5.5`) and push it again.
+delete the tag (`git push --delete origin vX.Y.Z && git tag -d vX.Y.Z`) and push it again.
 
-The decision is recorded in `docs/adr/0009-tag-driven-release.md`.
+The decisions are recorded in `docs/adr/0009-tag-driven-release.md` and
+`docs/adr/0013-version-from-the-tag-through-revision.md`.
 
 Maintainers should restrict who may create `v*` tags (repository settings, rules, tag ruleset),
 because every pushed tag releases.
