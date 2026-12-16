@@ -30,6 +30,10 @@ declared in `<standOff>` as `<list type="entity"><item xml:id=… n=… type=…
 `atag.profile.StandoffVocabulary`.
 
 Character offsets are exported as they are stored, and `endIndex` is treated as exclusive.
+A graph whose `endIndex` names the last annotated character - as the chains of this plugin and
+editions created outside of it do - says so with `inclusiveEndIndex: true` in the export
+profile. The TEI serialization then converts the offsets; the stand-off JSON and XML formats
+keep the stored values.
 
 ## Consequences
 

@@ -63,12 +63,31 @@ public class TeiExporter extends DocumentExporter {
         StringWriter out = new StringWriter();
         try {
             XMLStreamWriter writer = FACTORY.createXMLStreamWriter(out);
-            new Serialization(writer, profile).write(export);
+            new Serialization(writer, profile).write(profile.inclusiveEndIndex() ? withExclusiveEnds(export) : export);
             writer.close();
         } catch (XMLStreamException e) {
             throw new RuntimeException(e);
         }
         return out.toString();
+    }
+
+    /** The serialization counts with an exclusive {@code endIndex} throughout. */
+    private static MappedExport withExclusiveEnds(MappedExport export) {
+        return new MappedExport(withExclusiveEnds(export.root()), export.entities());
+    }
+
+    private static MappedDocument withExclusiveEnds(MappedDocument document) {
+        return new MappedDocument(document.name(), document.concept(), document.id(), document.text(),
+                document.header(), document.properties(),
+                document.annotations().stream().map(TeiExporter::withExclusiveEnd).toList(),
+                document.children().stream().map(TeiExporter::withExclusiveEnds).toList());
+    }
+
+    private static MappedAnnotation withExclusiveEnd(MappedAnnotation annotation) {
+        return new MappedAnnotation(annotation.element(), annotation.id(), annotation.startIndex(),
+                annotation.endIndex() == null ? null : annotation.endIndex() + 1, annotation.depth(),
+                annotation.properties(), annotation.references(),
+                annotation.children().stream().map(TeiExporter::withExclusiveEnd).toList());
     }
 
     /** An annotation that has to be written as stand-off markup, and what it points at. */
